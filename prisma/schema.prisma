@@ -1,0 +1,51 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Room {
+  id           String        @id
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  
+  // Collaborative Room State settings (synced AI filters)
+  aiCategory   String        @default("all")
+  aiMaxBudget  Int?
+  aiFeatures   String        @default("[]") // JSON array of feature tags, e.g. '["wifi"]'
+  
+  // Relations
+  participants Participant[]
+  votes        Vote[]
+}
+
+model Participant {
+  id            String   @id @default(uuid())
+  name          String
+  locationName  String
+  lat           Float
+  lng           Float
+  budgetMin     Int
+  budgetMax     Int
+  transportMode String
+  mood          String
+  weight        Float    @default(1.0)
+  isExcluded    Boolean  @default(false)
+  
+  roomId        String
+  room          Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+}
+
+model Vote {
+  id              String   @id @default(uuid())
+  participantName String
+  venueId         String
+  
+  roomId          String
+  room            Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  
+  @@unique([roomId, participantName, venueId])
+}
